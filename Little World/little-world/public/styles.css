@@ -1,0 +1,83 @@
+:root {
+  --ink: #ece6d8;
+  --dim: #a9a3ab;
+  --panel: rgba(30, 27, 36, 0.93);
+  --edge: #5a5563;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #171a2b; color: var(--ink); font: 14px/1.5 var(--mono); user-select: none; }
+#screen { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: default; image-rendering: pixelated; }
+#screen.dragging, #screen.carrying { cursor: grabbing; }
+
+/* square corners with the pixels notched out */
+.bubble, .card, #talk {
+  background: var(--panel);
+  box-shadow: -3px 0 0 var(--edge), 3px 0 0 var(--edge), 0 -3px 0 var(--edge), 0 3px 0 var(--edge);
+}
+
+.bubble { position: fixed; left: 0; top: 0; max-width: min(300px, 80vw); width: max-content; padding: 8px 12px; opacity: 0; pointer-events: none; transition: opacity .28s; --tail: 50%; overflow-wrap: break-word; }
+.bubble.on { opacity: 1; pointer-events: auto; cursor: pointer; }
+.bubble::after { content: ""; position: absolute; left: calc(var(--tail) - 5px); bottom: -11px; width: 10px; height: 8px; background: var(--edge); clip-path: polygon(0 0, 100% 0, 100% 35%, 70% 35%, 70% 70%, 50% 70%, 50% 100%, 30% 100%, 30% 70%, 0 70%); }
+.bubble.detached::after { display: none; }
+.bubble.thinking { color: var(--dim); }
+
+#status { position: fixed; right: 14px; top: 10px; font-size: 12px; color: rgba(245, 240, 230, .78); text-shadow: 0 1px 2px rgba(0,0,0,.65); pointer-events: none; }
+#note { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -6px); max-width: min(560px, 90vw); padding: 6px 12px; font-size: 12px; background: var(--panel); opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; text-align: center; }
+#note.on { opacity: 1; transform: translate(-50%, 14px); }
+#hint { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); font-size: 12px; white-space: nowrap; color: rgba(245, 240, 230, .7); text-shadow: 0 1px 2px rgba(0,0,0,.7); opacity: 0; transition: opacity 1s; pointer-events: none; }
+#hint.on { opacity: 1; }
+
+#talk { position: fixed; left: 50%; bottom: 22px; width: min(520px, 90vw); display: flex; align-items: center; transform: translate(-50%, 90px); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.3,1), opacity .25s, visibility 0s .35s; }
+#talk.open { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.3,1), opacity .25s; }
+input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--ink); font: inherit; padding: 10px 14px; user-select: text; }
+input::placeholder { color: #827c88; }
+button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 8px; }
+button:hover, button:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; outline: 0; }
+
+#game { position: fixed; left: 14px; top: 10px; display: none; align-items: center; gap: 4px; font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+#game.on { display: flex; }
+#game button { color: rgba(245, 240, 230, .72); }
+#game-text { margin-right: 8px; }
+
+.card { position: fixed; display: none; padding: 14px 16px; z-index: 2; }
+.card.on { display: block; animation: rise .3s ease-out; }
+.card p { margin-bottom: 8px; }
+.card .small { font-size: 12px; color: var(--dim); }
+.card button { margin-right: 6px; padding-left: 0; }
+@keyframes rise { from { opacity: 0; margin-top: 8px; } }
+#where { left: 16px; bottom: 84px; width: min(380px, calc(100vw - 32px)); }
+#city-form { display: flex; margin-top: 8px; border-bottom: 1px solid var(--edge); }
+#city-form[hidden] { display: none; }
+#city-form input { padding: 4px 0; }
+#promo { left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; }
+#help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(430px, 92vw); }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 12px; }
+#help dt { color: var(--dim); }
+#log { right: 16px; top: 44px; bottom: 96px; width: min(320px, 85vw); }
+#log.on { display: flex; flex-direction: column; }
+#log-lines { overflow-y: auto; font-size: 12px; user-select: text; }
+#log-lines p { margin-bottom: 8px; overflow-wrap: break-word; }
+#log-lines .player { color: var(--dim); text-align: right; }
+
+#setup { right: 16px; top: 44px; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 140px); overflow-y: auto; user-select: text; }
+.command { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--edge); }
+.command code { flex: 1; min-width: 0; font: 12px/1.6 var(--mono); overflow-wrap: anywhere; padding: 3px 0; }
+#setup-bar { height: 6px; margin-bottom: 10px; background: #46414f; }
+#setup-bar[hidden] { display: none; }
+#setup-bar i { display: block; height: 100%; width: 0; background: #9fb08a; }
+
+/* the wizard speaks on something a little like old parchment */
+#bubble-wizard, #talk[data-to="wizard"] { --edge: #8a7350; background: rgba(46, 37, 30, 0.95); }
+#bye { position: fixed; right: 10px; bottom: 10px; color: rgba(245, 240, 230, .72); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+#screen.offering { cursor: crosshair; }
+#give { position: fixed; left: 10px; bottom: 10px; color: rgba(245, 240, 230, .72); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+#tray { left: 14px; bottom: 66px; width: min(360px, calc(100vw - 28px)); }
+#tray-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+#tray-items button { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 6px 0; font-size: 10px; line-height: 1.2; touch-action: none; }
+#tray-items button.chosen { color: var(--ink); background: #46414f; }
+#tray-items canvas { width: 48px; height: 40px; image-rendering: pixelated; }
+#farewell { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10; }
+#farewell[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) { #talk, .bubble, #note, .card.on { transition: none; animation: none; } }

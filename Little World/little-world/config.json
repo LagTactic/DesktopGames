@@ -1,0 +1,31 @@
+{
+  "server": { "port": 4317 },
+
+  "ollama": {
+    "baseUrl": "http://localhost:11434",
+    "model": "gemma4:12b",
+    "contextTokens": 8192,
+    "temperature": 0.9,
+    "maxReplyTokens": 400,
+    "keepAlive": "30m",
+    "timeoutSeconds": 120,
+    "autoStart": true
+  },
+
+  "weather": {
+    "units": "auto",
+    "location": null,
+    "refreshMinutes": 10
+  },
+
+  "character": {
+    "name": "",
+    "talkativeness": "quiet",
+    "maxUnpromptedPerHour": 14,
+    "carrySeconds": 60
+  },
+
+  "games": { "chessDifficulty": "gentle" },
+
+  "memory": { "rememberBetweenVisits": true }
+}

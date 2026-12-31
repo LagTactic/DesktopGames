@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little World</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="screen" aria-label="A tiny island where a small hooded person lives"></canvas>
+
+  <div id="bubble" class="bubble" role="status" aria-live="polite"><span id="words"></span></div>
+  <div id="bubble-wizard" class="bubble" role="status" aria-live="polite"><span></span></div>
+
+  <div id="status"></div>
+  <div id="note" role="status"></div>
+  <div id="hint">enter to talk · click the wizard · drag to pick up · g to give things · h for help</div>
+  <button id="bye" title="Close the game (Q)">goodbye ✕</button>
+  <button id="give" title="Conjure something to give them (G)">give ✦</button>
+  <div id="tray" class="card">
+    <div id="tray-items"></div>
+    <p class="small">pick one, then click someone or the grass<br>right-click a pet or item to send it away</p>
+    <button id="take-back">take everything back</button>
+  </div>
+
+  <div id="game">
+    <span id="game-text"></span>
+    <button id="game-new" hidden>again</button>
+    <button id="game-leave">leave</button>
+  </div>
+
+  <form id="talk" autocomplete="off">
+    <input id="say" type="text" maxlength="600" placeholder="say something…" aria-label="Say something to him" disabled>
+    <button type="button" id="close" aria-label="Close">esc</button>
+  </form>
+
+  <div id="setup" class="card">
+    <p id="setup-title"></p>
+    <p class="small" id="setup-detail"></p>
+    <div id="setup-commands"></div>
+    <div id="setup-bar" hidden><i></i></div>
+    <div id="setup-actions"><button id="setup-download" hidden>download it for me</button><button id="setup-check">check again</button><button id="setup-hide">hide</button></div>
+  </div>
+
+  <div id="promo" class="card">
+    <p>Promote to</p>
+    <div><button data-piece="q">queen</button><button data-piece="r">rook</button><button data-piece="b">bishop</button><button data-piece="n">knight</button></div>
+  </div>
+
+  <div id="where" class="card">
+    <p>He'd like his sky to match yours.</p>
+    <p class="small" id="where-msg">Your location is rounded to about 1&nbsp;km and only used to fetch the weather.</p>
+    <div><button id="use-geo">share my location</button><button id="use-city">type a city</button><button id="no-where">not now</button></div>
+    <form id="city-form" hidden><input id="city" type="text" maxlength="80" placeholder="e.g. Portland, Oregon"><button>ok</button></form>
+  </div>
+
+  <div id="help" class="card">
+    <p>Living with him</p>
+    <dl>
+      <dt>enter</dt><dd>talk (esc closes)</dd>
+      <dt>drag ground, wasd</dt><dd>look around</dd>
+      <dt>wheel, + −</dt><dd>zoom</dd>
+      <dt>f / 0</dt><dd>find him / see the whole island</dd>
+      <dt>click</dt><dd>point at something, or poke him</dd>
+      <dt>click the wizard</dt><dd>speak with him</dd>
+      <dt>drag either one</dt><dd>pick him up</dd>
+      <dt>double-click</dt><dd>beckon him over</dd>
+      <dt>g, then 1–5</dt><dd>give them something</dd>
+      <dt>click a pet</dt><dd>pet it (drag to move it)</dd>
+      <dt>right-click</dt><dd>send a pet or item away</dd>
+      <dt>click a board</dt><dd>invite him to play</dd>
+      <dt>l / m</dt><dd>what was said / sound</dd>
+      <dt>/city name</dt><dd>weather for another place</dd>
+      <dt>/setup</dt><dd>check on his mind (Ollama)</dd>
+      <dt>/forget</dt><dd>clear what they remember</dd>
+      <dt>q</dt><dd>say goodbye and close</dd>
+    </dl>
+  </div>
+
+  <div id="log" class="card"><p>What was said</p><div id="log-lines"></div></div>
+
+  <canvas id="farewell" hidden aria-label="Goodbye"></canvas>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

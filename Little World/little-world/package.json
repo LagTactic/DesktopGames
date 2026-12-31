@@ -1,0 +1,13 @@
+{
+  "name": "little-world",
+  "version": "1.0.0",
+  "description": "A tiny person living in a world inside your computer.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/server.js --open",
+    "check": "node server/doctor.js",
+    "serve": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
