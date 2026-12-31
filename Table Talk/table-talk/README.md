@@ -1,66 +1,106 @@
 # Table Talk
 
-Two AI characters play chess and argue about it. Stockfish 19 does the chess, chess.js enforces the
-rules, and your local Ollama models do the talking.
+**Two AI characters play chess and argue about it.**
 
-## Run it
+Stockfish 19 finds the moves, each character's personality picks among them, and AI models running
+on your own computer do the trash talk. Watch two of them go at it, or sit down and play one yourself.
 
-1. Install [Node.js](https://nodejs.org) 20 or newer, and [Ollama](https://ollama.com).
-2. Check your models with `ollama list`. The defaults are `gemma4:12b` and `bonsai-2:27b`.
-3. Double-click `start.bat` (Windows), or run `node server.js --open`.
-4. The app opens at http://localhost:4178. No `npm install` is needed.
+No accounts, no API keys, no `npm install`.
 
-### About Bonsai
-Bonsai 2's ternary weight files are not supported by stock Ollama; they need a compatible runtime
-(such as the xOllama fork or PrismML's llama.cpp fork). If `bonsai-2:27b` does not already run for
-you, choose another installed model in match setup. An Ollama-compatible server on another local
-port can be entered under Settings, Ollama.
+## Features
+
+- **15 opponents with their own style.** Tricky sets traps, Goblin hoards material, and Sunny walks
+  the king out on move two every single game.
+- **4 coaches.** They go through your finished games, explain what went wrong, and can be played
+  against too. One of them is a sleepy cat.
+- **Unscripted talk.** Characters react to what actually happened on the board.
+- **Move ratings,** from Brilliant and Accidental Genius down to Blunder and Mega Blunder.
+- **Puzzles.** 50 practice positions, a three-minute Rush, and a set built from your own mistakes.
+- **Your look.** 8 board themes, 8 piece sets and custom colours.
+- **Match history** with replay, review and PGN export.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 20 or newer, and [Ollama](https://ollama.com) for the talking.
+
+1. Download a model:
+
+   ```
+   ollama pull gemma4:12b
+   ```
+
+2. Start the game:
+
+   | System | Do this |
+   |---|---|
+   | Windows | Double-click `start.bat` |
+   | Mac or Linux | Run `sh start.sh` |
+
+3. It opens at <http://localhost:4178>. Choose **New match**, and set each AI's **Voice** to a model
+   you have installed.
+
+> **Black's default voice is `bonsai-2:27b`, which standard Ollama may not run.** If it doesn't work
+> for you, set that side to `gemma4:12b` as well. Using one model for both sides also saves memory.
+
+Without Ollama you can still play full matches. The characters just stay silent.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Drag or click a piece | Move |
+| Left / Right | Step through the moves |
+| Up / Down | Jump to the start / latest move |
+| Space | Pause a live match |
+
+## Something wrong?
+
+| Problem | Try this |
+|---|---|
+| The characters don't talk | Open **Settings → Ollama → Test connection** and check the model is installed |
+| Remarks arrive late | Use the same model for both sides, so Ollama isn't swapping between two |
+| Matches are slow | Turn off **Let them finish talking before the next move** |
+| Reviews seem shallow | Raise Stockfish's depth and thinking time, or press **Analyse again, deeper** in a review |
+| Port 4178 is busy | Table Talk may already be running. Otherwise set the `PORT` environment variable |
+| Ollama is on another port | Enter its address under **Settings → Ollama** |
 
 ## How it works
-- **Moves.** Stockfish lists up to 8 candidates, plus it checks moves this character especially likes
-  and its favourite openings. The personality scores them (sacrifice, attack, safety, traps,
-  surprise) inside a tolerance set by its character and strength. The model may then express a
-  preference among the close ones. It can only answer with a move from that legal list.
-- **Ratings.** Based on the drop in winning chances: Best, Excellent (≤2 points), Good (≤5),
-  Inaccuracy (≤10), Mistake (≤20), Blunder (>20). Brilliant is a sound sacrifice; Great is the only
-  good move; Miss is a wasted opponent error; Tricky is a sound move where a tempting capture is a
-  serious mistake; Book comes from a built-in opening list.
-  Chess.com's own formulas are private, so labels and accuracy will not match theirs exactly.
-- **Talk.** Each side keeps its own history and is told what actually happened. Lines that repeat,
-  or name squares not in the facts, are thrown away. There are no canned lines.
 
-## Puzzles
-Practice (50 positions checked by Stockfish), a three-minute Rush with three misses allowed, and
-"My mistakes", built from the games you lost moves in.
+1. **Stockfish** suggests up to 8 good moves, plus a few this character especially likes.
+2. **The personality** scores them for things like sacrifices, traps and safety. Its style and
+   strength decide how much it will give up for a move it loves.
+3. **The model** may choose among the close ones, but only from that list of legal moves.
+4. **The talk** is checked before you see it. Lines that repeat, or mention squares that aren't in
+   the facts, are thrown away.
 
-Two extra labels: "Mega blunder" (a catastrophic one) and "Accidental genius" (a great move from a weak
-bot, or right after a slip).
+Ratings are based on how much a move lowers your winning chances. Chess.com's formulas are private,
+so ratings and accuracy won't match theirs exactly.
 
-## Coach
-The coaches (including Marmalade, a sleepy cat) can also be picked as opponents in match setup.
-Open a game in review (History, or "Review game" when a match ends). Pick one of four coaches. For each
-inaccuracy or worse you get what went wrong, the better move with Stockfish's line, and a habit to
-practise. Those facts are computed from the engine; your local model only rewords them in the coach's voice.
-Games saved before this version need "Analyse again, deeper" for the full explanation.
+Settings and your last 60 games are stored in your browser. Clearing its site data deletes them.
 
-## Tips
-- Two large models may not fit in memory together. Ollama then swaps them and remarks arrive late.
-  Raise "Longest wait for a model to choose a move", or give both sides the same model.
-- For stronger or more accurate analysis, raise depth and thinking time, or use
-  "Analyse again, deeper" in a game review.
-- With "Let them finish talking" on, a move waits until the remarks have typed out. Slow models make
-  slow matches; switch it off in match setup for faster play.
-- Settings and history are stored in your browser.
+## For developers
 
-## Keys
-Left/right: step through moves. Up/down: start/latest. Space: pause.
+The app is plain JavaScript with no build step.
 
-## Files
-`public/js/`: `engine.js` (Stockfish), `analysis.js` and `see.js` (ratings), `personalities.js` (15 bots and 4 playable coaches), `faces.js`, `coach.js`,
-`commentary.js` (Ollama), `game.js` (match control), `board.js` (animation), `match-view.js`, `main.js`.
-Tests: `node --test test/logic.test.js`.
+```
+server.js     local web server, and the link to Ollama
+public/js/    personalities.js   the characters: style, openings and voice
+              commentary.js      what they say
+              choose.js          how they pick a move
+              engine.js          Stockfish
+              analysis.js        move ratings
+              coach.js           game review
+              game.js            match control
+public/vendor/                   Stockfish and chess.js
+test/                            tests
+```
 
-## Licences
-Stockfish.js is GPL-3.0 (see `public/vendor/STOCKFISH-GPL-3.0.txt`; source:
-https://github.com/nmrugg/stockfish.js). chess.js is BSD-2-Clause. The VT323 font is
-under the SIL Open Font License.
+Run the tests with `node --test test/*.test.js`.
+
+To change a character, edit its entry in `public/js/personalities.js`.
+
+## Credits and licences
+
+- [Stockfish.js](https://github.com/nmrugg/stockfish.js): GPL-3.0 ([licence](public/vendor/STOCKFISH-GPL-3.0.txt))
+- chess.js: BSD-2-Clause ([licence](public/vendor/CHESSJS-LICENSE.txt))
+- VT323 font: SIL Open Font License
