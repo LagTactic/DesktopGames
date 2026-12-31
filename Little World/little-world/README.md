@@ -1,196 +1,143 @@
 # Little World
 
-A very small person in a grey hoodie and a very old wizard, living on a floating island in a window
-on your computer. Their minds are a language model running **on your own PC** through [Ollama](https://ollama.com).
-No API keys, no accounts, no subscription. After one download it all works offline.
+**A tiny person and a very old wizard live on a floating island in a window on your computer.**
 
-## Setup on Windows 11
+Talk to them, play chess, give them a dog, or just leave them to wander. Their minds are an AI model
+running on your own PC through [Ollama](https://ollama.com), so there are no accounts, API keys or
+subscriptions.
 
-Do this once. Use **PowerShell** (Start menu → type "PowerShell").
+## What you can do
 
-### 1. Node.js (runs the little local server)
+- **Talk** to the one in the grey hoodie, or to the wizard, who only speaks like a medieval wizard.
+  They remember you between visits.
+- **Play** chess or tic-tac-toe on the island.
+- **Give them things:** a fishing rod, food, a pocket game, a dog or a cat.
+- **Pick them up** and put them somewhere else. Drop one off the edge and he reappears on the grass.
+- **Share your sky.** The island can match your local weather.
 
-    winget install -e --id OpenJS.NodeJS.LTS
+## Quick start (Windows)
 
-Or use the installer from <https://nodejs.org>. Version 20 or newer.
+You need about 8 GB of free disk space for the model. A graphics card with 12 GB of memory is a good fit.
 
-### 2. Ollama (runs his mind)
+1. Open PowerShell and install [Node.js](https://nodejs.org) (20 or newer) and [Ollama](https://ollama.com):
 
-    winget install -e --id Ollama.Ollama
+   ```
+   winget install -e --id OpenJS.NodeJS.LTS
+   winget install -e --id Ollama.Ollama
+   ```
 
-Or download **OllamaSetup.exe** from <https://ollama.com/download/windows> and run it. It doesn't
-need administrator rights, and afterwards Ollama sits in the system tray.
-Your NVIDIA driver must be 551.61 or newer.
+2. **Close PowerShell and open it again,** then download the model:
 
-**Close PowerShell and open it again**, then check:
+   ```
+   ollama pull gemma4:12b
+   ```
 
-    ollama --version
+3. Double-click `check.bat` to test that everything is ready.
+4. Double-click `start.bat` to play. Keep the terminal window open, because closing it puts them to sleep.
 
-### 3. His model (about 8 GB, one time; skip if `ollama list` already shows it)
+**Mac:** open `start.command`. **Linux:** run `sh start.sh`. On either, `npm run check` tests the setup.
 
-    ollama pull gemma4:12b
+## Controls
 
-### 4. Optional: switch Ollama's cloud features off
+Press **H** in the game to see these.
 
-    setx OLLAMA_NO_CLOUD 1
+| Input | Action |
+|---|---|
+| Enter / Esc | Talk to the hooded one / close |
+| Click the wizard | Talk to him |
+| Drag either one | Pick him up |
+| Double-click the ground | Call the hooded one over |
+| Click a board | Invite him to play |
+| G, then 1–5 | Give them something |
+| Click / right-click a pet | Pet it / send it away |
+| Drag the ground, WASD, arrows | Look around |
+| Wheel, + and − | Zoom |
+| F / 0 | Find him / see the whole island |
+| L / M | What was said / sound |
+| Q | Say goodbye and close |
 
-Then quit Ollama from the tray and open it again. Little World refuses cloud models either way.
+**Things to say:** "come over here", "follow me", "go sit by the tree", "let's play chess",
+"can I be black?", "my name is…"
 
-### 5. Check and start
+**Commands** (type these where you talk):
 
-Unzip this folder, then double-click **`check.bat`**. It tests Node, Ollama, the model, a real
-reply, and whether the model is on your graphics card. Then double-click **`start.bat`**.
-Press **Enter** to talk to the hooded one, or **click the wizard** to talk to him.
-Keep the terminal window open; closing it puts them to sleep.
+| Command | Action |
+|---|---|
+| `/city Portland, Oregon` | Use the weather from another place |
+| `/weather` | Ask about your location again |
+| `/setup` | Check Ollama and the model |
+| `/forget` | Clear what they remember |
 
-(Mac: `start.command`. Linux: `./start.sh`. Check with `npm run check`.)
+## Something wrong?
 
-## The model
+The game checks its own setup and shows you what to fix. Type `/setup` to see that again.
 
-`gemma4:12b` is Google's 12B Gemma 4. It should fit on a 12 GB RTX 4070, and `check.bat` tells
-you whether it really is fully on the graphics card.
+| Problem | Try this |
+|---|---|
+| `ollama` is not recognised | Open a new PowerShell window |
+| Ollama is not running | Open it from the Start menu |
+| Ollama is too old | `winget upgrade -e --id Ollama.Ollama`, then reopen it |
+| The model is missing | Press **download it for me** in the game |
+| The first reply is slow | Normal: the model is still loading |
+| Every reply is slow | Run `ollama ps`. It should say `100% GPU`. If not, close other games |
+| Not enough memory | Set `contextTokens` to `4096`, or use a smaller model (below) |
+| The port is in use | Change `server.port` in `config.json` |
 
-To use another, `ollama pull` it and change `ollama.model` in `config.json`:
+## Settings
 
-| model | download | when |
+Edit `config.json`, which is created the first time you start. Most changes apply without
+restarting; a new port needs a restart.
+
+| Setting | What it does |
+|---|---|
+| `character.name` | Gives him a name |
+| `character.talkativeness` | `quiet`, `normal` or `chatty` |
+| `character.maxUnpromptedPerHour` | Limits how often he speaks first |
+| `character.carrySeconds` | How long you can hold him, and how long he then stays put |
+| `games.chessDifficulty` | `gentle`, `normal` or `sharp` |
+| `weather.units` | `auto`, `celsius` or `fahrenheit` |
+| `weather.location` | For example `{ "latitude": 34.05, "longitude": -118.24, "name": "Los Angeles" }` |
+| `memory.rememberBetweenVisits` | `false` makes them forget everything when you close |
+
+<details>
+<summary><b>Model settings</b></summary>
+
+| Setting | What it does |
+|---|---|
+| `ollama.model` | Which model is used |
+| `ollama.contextTokens` | How much conversation it can hold. More uses more graphics memory |
+| `ollama.temperature` | Higher is more varied, lower is steadier |
+| `ollama.keepAlive` | How long the model stays loaded after the last reply. Try `2m` if you play other games |
+| `ollama.autoStart` | Starts Ollama for you if it isn't running |
+| `ollama.baseUrl` | Ollama's address. Only this computer is allowed |
+
+To change model, download it with `ollama pull`, then set `ollama.model`:
+
+| Model | Download | Good for |
 |---|---|---|
-| `gemma4:12b` | about 8 GB | default |
-| `gemma4:12b-it-qat` | 7.2 GB | compressed version, if you're short on graphics memory |
-| `gemma4:e4b-it-qat` | 6.1 GB | smaller model; expect plainer talk |
+| `gemma4:12b` | About 8 GB | The default |
+| `gemma4:12b-it-qat` | 7.2 GB | Less graphics memory |
+| `gemma4:e4b-it-qat` | 6.1 GB | Smaller PCs, with plainer talk |
 
-## When something is missing
+</details>
 
-The app checks by itself, shows a panel with the exact command (type `/setup` to see it again),
-and carries on once it's fixed. It also starts Ollama if it is installed but not running.
+## Privacy
 
-| you see | do this |
-|---|---|
-| Ollama is not installed | step 2 |
-| Ollama is installed but not running | open **Ollama** from the Start menu, or run `ollama serve` |
-| Ollama is too old | `winget upgrade -e --id Ollama.Ollama`, then reopen Ollama |
-| model is not downloaded | step 3, or press **download it for me** in the panel |
-| `ollama` is not recognised | open a new PowerShell window after installing |
-| slow replies | run `ollama ps`; it should say `100% GPU`. Close games and other GPU programs |
-| not enough memory | close GPU programs, set `contextTokens` to `4096`, or use a smaller model |
-| talks but doesn't move when asked | try asking plainly; check which model `config.json` names |
-| slow first reply | the model is loading into the graphics card |
-| port already in use | change `server.port` in `config.json` |
+What you say and what they remember **stays on your PC**. The game goes online only for weather, from
+[Open-Meteo](https://open-meteo.com), which gets your location rounded to about 1 km or the city you
+type. Downloading the model also needs the internet. After that, everything except weather works offline.
 
-Ollama's own log on Windows: `%LOCALAPPDATA%\Ollama\server.log`.
-
-## The wizard
-
-Click him and the text bar turns to parchment: what you type goes to him until you close it (Esc).
-He answers only as a medieval wizard, keeps his own memory of you, and never starts a chat on his
-own (he may protest if you pick him up). He walks, follows and sits like the other one, but leaves
-the board games to him. He drops the old speech only if someone seems to be in real danger.
-
-## Picking them up
-
-Drag either one. His shadow shows where he'll land. Set him down and he stays there for a minute,
-then wanders as usual. Hold him for a minute and he wriggles free. Let go past the edge of the
-island and he falls, then takes shape again on the grass.
-
-## Giving them things
-
-Press **G** or click **give ✦** (bottom left). Pick something, then click one of them, or click the
-grass and whoever is free walks over to collect it. You can also drag it straight out of the tray.
-Nothing appears unless you put it there.
-
-| | |
-|---|---|
-| fishing rod | off to the pond; a float bobs, and now and then something comes up |
-| food | bread or an apple, eaten sitting down |
-| pocket game | sits and plays, screen lighting his face |
-| dog, cat | one of each; they follow their owner and nap. Click to pet, drag to move or hand over |
-
-They know what they have, so you can talk about it ("go fishing", "play your game"). Right-click a
-pet or a thing on the grass to send it away, or use **take everything back**. Rods, games and pets
-are still there next time.
-
-## Saying goodbye
-
-Press **Q**, click **goodbye ✕** (bottom right) or type `/bye`. They wave while a black bar slides down over the screen,
-then it says "Goodbye", their eyes close in the dark, and the window and server shut. The window's own X
-closes instantly, without any of that: a web page can't animate that.
-
-## Living with them
-
-| | |
-|---|---|
-| Enter / Esc | talk / close |
-| drag the ground, WASD, arrows | look around |
-| wheel, + − | zoom |
-| F / 0 | find him / whole island |
-| click | point at something, or poke the hooded one |
-| click the wizard | talk to him |
-| drag either one | pick him up |
-| Q | say goodbye and close |
-| G, then 1–5 | give them something |
-| double-click the ground | beckon him |
-| click a board | invite him to play |
-| L / M / H | what was said / sound / help |
-| `/city Portland, Oregon` | weather somewhere else |
-| `/weather` | ask about location again |
-| `/setup` | check on Ollama and the model |
-| `/forget` | clear what he remembers |
-
-Things to say: *come over here · follow me · go sit by the tree · come look at this* (point
-first) *· let's play chess · can I be black? · play with me · my name is…*
-
-## Settings (`config.json`, created on first start; changes apply without restarting)
-
-| key | what it does |
-|---|---|
-| `ollama.model` | which downloaded model is his mind |
-| `ollama.baseUrl` | default `http://localhost:11434`; only this computer is accepted |
-| `ollama.contextTokens` | how much conversation the model can hold (more uses more VRAM) |
-| `ollama.temperature` | higher is more varied, lower is steadier |
-| `ollama.keepAlive` | how long the model stays in VRAM after his last thought (`30m`; try `2m` if you game) |
-| `ollama.autoStart` | start Ollama if it is installed but not running |
-| `character.name` | give him a name |
-| `character.talkativeness` | `quiet`, `normal`, `chatty` |
-| `character.maxUnpromptedPerHour` | ceiling on self-started lines (in-game remarks are separate) |
-| `character.carrySeconds` | how long he can be held, and how long he stays put (`60`) |
-| `games.chessDifficulty` | `gentle`, `normal`, `sharp` |
-| `weather.units` | `auto`, `celsius`, `fahrenheit` |
-| `weather.location` | e.g. `{ "latitude": 34.05, "longitude": -118.24, "name": "Los Angeles" }` |
-| `memory.rememberBetweenVisits` | `false` to forget everything when you close |
-
-The model holds VRAM while he is awake. Ctrl+C in the terminal releases it straight away;
-otherwise Ollama releases it after `keepAlive`.
-
-## Offline and privacy
-
-- Your words, what he remembers and everything he says stay on this PC. The page talks only to
-  the small local server, and the server talks only to Ollama on this machine.
-- The internet is used for: downloading the model once, and weather (Open-Meteo, free, no key;
-  it receives your location rounded to about 1 km, or a city name you type).
-- Without internet he still talks, walks and plays; the weather shows as unavailable.
-- He only muses on his own while the window is visible.
-
-## How his actions work
-
-The model must answer in a fixed JSON shape: `say` (shown as text), `actions` (chosen from a
-fixed list: walk, follow, stop, sit, stand, wave, look, emote, chess, tic-tac-toe, end game,
-umbrella, set city) and `remember` (facts). The server throws away anything not on the list.
-Nothing the model writes is ever run as code. If the model can't be reached, plain requests like
-"come here" still move him, but he says nothing.
-
-## Preview a sky
-
-`http://localhost:4317/?at=23:00&sky=snow&temp=-2`; sky can be `clear`, `cloudy`, `rain`,
-`storm`, `snow` or `fog`.
-
-## Code
+## For developers
 
 ```
-server/     server.js · ollama.js (health, download, chat) · prompt.js (who he is)
-            doctor.js (check.bat) · weather.js · config.js
-public/js/  main.js · brain.js · ui.js · world.js · art.js · sprite.js
-            character.js · wizard.js · farewell.js · things.js · environment.js · audio.js
-public/js/games/  chess-rules.js · chess-ai.js · tictactoe.js · boards.js
-test/       npm test
+server/            prompt.js (their personalities), ollama.js, weather.js, config.js
+public/js/         the island, characters, items, sound and interface
+public/js/games/   chess and tic-tac-toe
+test/              run with: npm test
 ```
 
-Both personalities are plain text in `server/prompt.js`. Edit them freely.
+- **Change who they are:** both personalities are plain text in `server/prompt.js`.
+- **How they act:** the model can only pick from a fixed list of actions, such as walk, sit, wave or
+  play chess. The server ignores anything else, and nothing the model writes is run as code.
+- **Preview a sky:** `http://localhost:4317/?at=23:00&sky=snow&temp=-2`. The sky can be `clear`,
+  `cloudy`, `rain`, `storm`, `snow` or `fog`.
